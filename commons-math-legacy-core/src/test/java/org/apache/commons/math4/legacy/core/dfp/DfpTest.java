@@ -233,6 +233,74 @@ public class DfpTest extends ExtendedFieldElementAbstractTest<Dfp> {
     }
 
     @Test
+    public void testStringConstructorRounding() {
+        // Fewer than 13 decimal digits still gives 4 radix digits, i.e. 16 decimal
+        // digits of mantissa. The decimal point sits on a radix boundary, so a value
+        // of 17 to 19 digits spends its leading radix digit on 1, 2 or 3 decimal
+        // digits and keeps 13, 14 or 15 of them.
+        final DfpField small = new DfpField(10);
+        Assert.assertEquals(4, small.getRadixDigits());
+        Assert.assertEquals(DfpField.RoundingMode.ROUND_HALF_EVEN, small.getRoundingMode());
+
+        // 16 digits fill the mantissa exactly, nothing to round
+        assertDfp("1000000000000000.", "1000000000000000", small, 0);
+        assertDfp("9999999999999999.", "9999999999999999", small, 0);
+        assertDfp("-9999999999999999.", "-9999999999999999", small, 0);
+
+        // 17 digits, 13 kept: 4567 rounds down, 5567 rounds up
+        assertDfp("1.234567890123e16", "12345678901234567", small, DfpField.FLAG_INEXACT);
+        assertDfp("-1.234567890123e16", "-12345678901234567", small, DfpField.FLAG_INEXACT);
+        assertDfp("1.234567890124e16", "12345678901235567", small, DfpField.FLAG_INEXACT);
+        assertDfp("-1.234567890124e16", "-12345678901235567", small, DfpField.FLAG_INEXACT);
+
+        // 18 digits, 14 kept: 4678 rounds down, 5678 rounds up
+        assertDfp("1.2345678901234e17", "123456789012344678", small, DfpField.FLAG_INEXACT);
+        assertDfp("1.2345678901235e17", "123456789012345678", small, DfpField.FLAG_INEXACT);
+        assertDfp("-1.2345678901235e17", "-123456789012345678", small, DfpField.FLAG_INEXACT);
+
+        // 19 digits, 15 kept: 1789 rounds down, 6789 rounds up
+        assertDfp("1.23456789012345e18", "1234567890123451789", small, DfpField.FLAG_INEXACT);
+        assertDfp("1.23456789012346e18", "1234567890123456789", small, DfpField.FLAG_INEXACT);
+        assertDfp("-1.23456789012346e18", "-1234567890123456789", small, DfpField.FLAG_INEXACT);
+
+        // an exact half goes to even
+        assertDfp("1.234567890122e16", "12345678901215000", small, DfpField.FLAG_INEXACT);
+        assertDfp("1.234567890122e16", "12345678901225000", small, DfpField.FLAG_INEXACT);
+        assertDfp("1.234567890124e16", "12345678901235000", small, DfpField.FLAG_INEXACT);
+        assertDfp("1.234567890124e16", "12345678901245000", small, DfpField.FLAG_INEXACT);
+
+        // a non-zero digit anywhere below the half means it is not a half any more,
+        // whether it is still inside the parsed digits or far past them
+        assertDfp("1.234567890123e16", "12345678901225000.01", small, DfpField.FLAG_INEXACT);
+        assertDfp("1.234567890123e16", "12345678901225000.0000000001", small, DfpField.FLAG_INEXACT);
+        assertDfp("1.234567890124e16", "1.2345678901235000e16", small, DfpField.FLAG_INEXACT);
+
+        // rounding up carries through the whole mantissa
+        assertDfp("1.0000000000000e17", "99999999999999995", small, DfpField.FLAG_INEXACT);
+        assertDfp("-1.0000000000000e17", "-99999999999999995", small, DfpField.FLAG_INEXACT);
+
+        // fractions round the same way
+        assertDfp("0.1234567890123457", "0.12345678901234567890123", small, DfpField.FLAG_INEXACT);
+
+        // a dropped digit beyond the mantissa is inexact even when it changes nothing
+        assertDfp("1.", "1.0000000000000000000000001", field, DfpField.FLAG_INEXACT);
+        assertDfp("1.", "1.0000000000000000000000000", field, 0);
+    }
+
+    /** Parse {@code s} and check the value and the flags it raised.
+     * @param expected expected {@link Dfp#toString()} of the parsed value
+     * @param s string to parse
+     * @param f field to parse within
+     * @param flags expected IEEE flags
+     */
+    private void assertDfp(String expected, String s, DfpField f, int flags) {
+        f.clearIEEEFlags();
+        Assert.assertEquals(expected, f.newDfp(s).toString());
+        Assert.assertEquals("flags for " + s, flags, f.getIEEEFlags());
+        f.clearIEEEFlags();
+    }
+
+    @Test
     public void testAdd() {
         test(field.newDfp("1").add(field.newDfp("1")),      // Basic tests   1+1 = 2
              field.newDfp("2"),

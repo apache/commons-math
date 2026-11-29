@@ -366,6 +366,8 @@ public class Dfp implements RealFieldElement<Dfp> {
         final int rsize = 4;   // size of radix in decimal digits
         final int offset = 4;  // Starting offset into Striped
         final char[] striped = new char[getRadixDigits() * rsize + offset * 2];
+        // positions outside the mantissa are read when rounding, so they must be digits
+        Arrays.fill(striped, '0');
 
         // Check some special cases
         if (s.equals(POS_INFINITY_STRING)) {
@@ -451,18 +453,26 @@ public class Dfp implements RealFieldElement<Dfp> {
 
         // Copy the string onto Stripped
         int q = offset;
-        striped[0] = '0';
-        striped[1] = '0';
-        striped[2] = '0';
-        striped[3] = '0';
         int significantDigits = 0;
+        // set when a non-zero digit is dropped from below the rounding digits
+        boolean sticky = false;
         for (;;) {
             if (p == (fpdecimal.length())) {
                 break;
             }
 
             // Don't want to run pass the end of the array
-            if (q == mant.length * rsize + offset + 1) {
+            if (q == mant.length * rsize + offset + rsize) {
+                // nothing past this point can be kept, but a non-zero digit there
+                // still decides a rounding tie
+                for (int j = p; j < fpdecimal.length(); j++) {
+                    final char c = fpdecimal.charAt(j);
+                    if (c >= '1' && c <= '9') {
+                        sticky = true;
+                        break;
+                    }
+                }
+
                 // the digits left before the decimal point are dropped,
                 // but they still count towards the magnitude
                 if (!decimalFound) {
@@ -496,6 +506,8 @@ public class Dfp implements RealFieldElement<Dfp> {
             significantDigits++;
         }
 
+        // one past the last digit that was copied
+        final int stripedEnd = q;
 
         // If the decimal point has been found then get rid of trailing zeros.
         if (decimalFound && q != offset) {
@@ -564,8 +576,26 @@ public class Dfp implements RealFieldElement<Dfp> {
         }
 
         if (q < striped.length) {
-            // Is there possible another digit?
-            final int excp = round((striped[q] - '0') * 1000);
+            // the digits that did not fit, as a fraction of the last mantissa digit
+            int n = 0;
+            for (i = 0; i < rsize; i++) {
+                n = n * 10 + (striped[q + i] - '0');
+            }
+
+            for (i = q + rsize; i < stripedEnd; i++) {
+                if (striped[i] != '0') {
+                    sticky = true;
+                    break;
+                }
+            }
+
+            if (sticky && (n & 1) == 0) {
+                // the remainder is strictly greater than n, so it is neither zero
+                // nor an exact half; nudging it keeps those two tests in round() honest
+                n++;
+            }
+
+            final int excp = round(n);
             if (excp != 0) {
                 // apply the overflow or underflow handling that the
                 // arithmetic operations get from dotrap
