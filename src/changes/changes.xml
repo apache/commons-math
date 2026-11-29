@@ -96,6 +96,36 @@ Caveat:
  to support the whole codebase (it was one of the main reasons for
  creating more focused components).
 ">
+      <action dev="aherbert" type="fix" due-to="insaf021">
+        "RealMatrixFormat/RealVectorFormat": Reject input during
+        parse that has a row prefix and suffix but no component.
+      </action>
+      <action dev="aherbert" type="fix" due-to="insaf021">
+        "HaltonSequenceGenerator": Reject bases below 2 avoiding bases
+        that create invalid behaviour.
+      </action>
+      <action dev="aherbert" type="fix" due-to="insaf021">
+        "MathArrays": Reject NaN in checkOrder. Fixes classes requiring a strictly
+        increasing order. StepFunction, PolynomialSplineFunction and the interpolators
+        now avoid binary-search on invalid abscissae.
+      </action>
+      <action dev="aherbert" type="fix" due-to="insaf021">
+        "OpenIntToDoubleHashMap": Fix infinite loop after put/remove churn
+        exhausts the empty slots. Counts removed slots and rebuilds the table
+        once live plus removed entries pass the load factor
+      </action>
+      <action dev="aherbert" type="fix" due-to="insaf021">
+        "SimpleRegression": Fix NaN sums after removeData empties the model.
+      </action>
+      <action dev="aherbert" type="fix" due-to="insaf021">
+        "DescriptiveStatistics/StatUtils": Fix percentile reordering data.
+        A copy of the array is now used in the Commons Statistics Quantile
+        implementation.
+      </action>
+      <action dev="aherbert" type="fix" due-to="insaf021">
+        "Dfp": Round instead of overrunning the mantissa in the long constructor;
+        Round on the whole remainder in the String constructor.
+      </action>
       <action dev="aherbert" type="fix" issue="MATH-1698" due-to="insaf021">
         "KendallsCorrelation": Avoid boxing when sorting paired double arrays
         and document signed zero behavior.
