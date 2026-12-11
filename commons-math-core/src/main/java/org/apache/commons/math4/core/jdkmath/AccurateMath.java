@@ -3147,9 +3147,12 @@ public final class AccurateMath {
 
                 // scales down complete mantissa, hence losing least significant bits
                 final long mostSignificantLostBit = mantissa & (1L << (-scaledExponent));
+                final long remainingLostBits = mantissa & ((1L << (-scaledExponent)) - 1);
                 mantissa >>>= 1 - scaledExponent;
-                if (mostSignificantLostBit != 0) {
-                    // we need to add 1 bit to round up the result
+                if (mostSignificantLostBit != 0 &&
+                    (remainingLostBits != 0 || (mantissa & 0x1L) != 0)) {
+                    // we need to add 1 bit to round up the result;
+                    // an exact tie is rounded to the even mantissa
                     mantissa++;
                 }
                 return Double.longBitsToDouble(sign | mantissa);
@@ -3228,9 +3231,12 @@ public final class AccurateMath {
 
                 // scales down complete mantissa, hence losing least significant bits
                 final int mostSignificantLostBit = mantissa & (1 << (-scaledExponent));
+                final int remainingLostBits = mantissa & ((1 << (-scaledExponent)) - 1);
                 mantissa >>>= 1 - scaledExponent;
-                if (mostSignificantLostBit != 0) {
-                    // we need to add 1 bit to round up the result
+                if (mostSignificantLostBit != 0 &&
+                    (remainingLostBits != 0 || (mantissa & 0x1) != 0)) {
+                    // we need to add 1 bit to round up the result;
+                    // an exact tie is rounded to the even mantissa
                     mantissa++;
                 }
                 return Float.intBitsToFloat(sign | mantissa);
