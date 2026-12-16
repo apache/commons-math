@@ -59,4 +59,45 @@
 
   </dependencies>
 
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <executions>
+          <!-- Test the JdkMath implementations selected by the system property
+               (the default test execution uses the default implementation). -->
+          <execution>
+            <id>jdkmath-jdk</id>
+            <goals>
+              <goal>test</goal>
+            </goals>
+            <configuration>
+              <includes>
+                <include>**/JdkMathTest.java</include>
+              </includes>
+              <systemPropertyVariables>
+                <org.apache.commons.math.jdkmath>JDK</org.apache.commons.math.jdkmath>
+              </systemPropertyVariables>
+            </configuration>
+          </execution>
+          <execution>
+            <id>jdkmath-sm</id>
+            <goals>
+              <goal>test</goal>
+            </goals>
+            <configuration>
+              <includes>
+                <include>**/JdkMathTest.java</include>
+              </includes>
+              <systemPropertyVariables>
+                <org.apache.commons.math.jdkmath>SM</org.apache.commons.math.jdkmath>
+              </systemPropertyVariables>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+
 </project>

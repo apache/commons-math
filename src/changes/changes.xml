@@ -96,6 +96,10 @@ Caveat:
  to support the whole codebase (it was one of the main reasons for
  creating more focused components).
 ">
+      <action dev="aherbert" type="add" issue="MATH-1630">
+        JdkMath: Add support for using StrictMath (SM) as the implementation of
+        the functions defined in "java.lang.Math".
+      </action>
       <action dev="aherbert" type="fix" due-to="insaf021">
         "RealMatrixFormat/RealVectorFormat": Reject input during
         parse that has a row prefix and suffix but no component.

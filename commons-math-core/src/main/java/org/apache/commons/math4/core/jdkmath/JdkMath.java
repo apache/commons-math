@@ -46,6 +46,7 @@ import java.util.function.DoubleSupplier;
  * <ul>
  *  <li>{@code CM}: {@link AccurateMath}</li>
  *  <li>{@code JDK}: {@link Math}</li>
+ *  <li>{@code SM}: {@link StrictMath}</li>
  * </ul>
  * When the property is undefined, {@code CM} is the default value.
  */
@@ -211,10 +212,29 @@ public final class JdkMath {
 
     /** Enumerates available implementations of {@link Math} functions. */
     public enum Impl {
-        /** {@link AccurateMath Commons Math}. */
+        /**
+         * Commons Math implementation {@link AccurateMath}.
+         *
+         * <p>A pure-Java implementation with consistent results across any Java virtual
+         * machine using the same version of {@link AccurateMath}.
+         */
         CM,
-        /** {@link Math JDK}. */
-        JDK
+        /**
+         * JDK implementation {@link Math}.
+         *
+         * <p>This may use platform specific code for performance. Results may differ
+         * between platforms and Java versions (within the accuracy specified by
+         * {@link Math}).
+         */
+        JDK,
+        /**
+         * JDK implementation {@link StrictMath}.
+         *
+         * <p>This has consistent results across all platforms with the same Java version.
+         * The algorithms are specified by the JDK; a change is made only in a new Java
+         * version.
+         */
+        SM
     }
 
     static {
@@ -385,6 +405,87 @@ public final class JdkMath {
             TORADIANS = Math::toRadians;
             ULP_DOUBLE = Math::ulp;
             ULP_FLOAT = Math::ulp;
+            break;
+
+        case SM:
+            PI = StrictMath.PI;
+            E = StrictMath.E;
+            ABS_INT = StrictMath::abs;
+            ABS_LONG = StrictMath::abs;
+            ABS_FLOAT = StrictMath::abs;
+            ABS_DOUBLE = StrictMath::abs;
+            ACOS = StrictMath::acos;
+            ACOSH = AccurateMath::acosh; // Not implemented.
+            ADDEXACT_INT = StrictMath::addExact;
+            ADDEXACT_LONG = StrictMath::addExact;
+            ASIN = StrictMath::asin;
+            ASINH = AccurateMath::asinh; // Not implemented.
+            ATAN = StrictMath::atan;
+            ATAN2 = StrictMath::atan2;
+            ATANH = AccurateMath::atanh; // Not implemented.
+            CBRT = StrictMath::cbrt;
+            CEIL = StrictMath::ceil;
+            COPYSIGN_FLOAT = StrictMath::copySign;
+            COPYSIGN_DOUBLE = StrictMath::copySign;
+            COS = StrictMath::cos;
+            COSH = StrictMath::cosh;
+            DECREMENTEXACT_INT = Math::decrementExact; // Not in StrictMath (Java 8).
+            DECREMENTEXACT_LONG = Math::decrementExact; // Not in StrictMath (Java 8).
+            EXP = StrictMath::exp;
+            EXPM1 = StrictMath::expm1;
+            FLOOR = StrictMath::floor;
+            FLOORDIV_INT = StrictMath::floorDiv;
+            FLOORDIV_LONG = StrictMath::floorDiv;
+            FLOORMOD_INT = StrictMath::floorMod;
+            FLOORMOD_LONG = StrictMath::floorMod;
+            GETEXPONENT_FLOAT = StrictMath::getExponent;
+            GETEXPONENT_DOUBLE = StrictMath::getExponent;
+            HYPOT = StrictMath::hypot;
+            IEEEREMAINDER = StrictMath::IEEEremainder;
+            INCREMENTEXACT_INT = Math::incrementExact; // Not in StrictMath (Java 8).
+            INCREMENTEXACT_LONG = Math::incrementExact; // Not in StrictMath (Java 8).
+            LOG = StrictMath::log;
+            LOG10 = StrictMath::log10;
+            LOG1P = StrictMath::log1p;
+            MAX_INT = StrictMath::max;
+            MAX_LONG = StrictMath::max;
+            MAX_FLOAT = StrictMath::max;
+            MAX_DOUBLE = StrictMath::max;
+            MIN_INT = StrictMath::min;
+            MIN_LONG = StrictMath::min;
+            MIN_FLOAT = StrictMath::min;
+            MIN_DOUBLE = StrictMath::min;
+            MULTIPLYEXACT_INT = StrictMath::multiplyExact;
+            MULTIPLYEXACT_LONG = StrictMath::multiplyExact;
+            NEGATEEXACT_INT = Math::negateExact; // Not in StrictMath (Java 8).
+            NEGATEEXACT_LONG = Math::negateExact; // Not in StrictMath (Java 8).
+            NEXTAFTER_FLOAT = StrictMath::nextAfter;
+            NEXTAFTER_DOUBLE = StrictMath::nextAfter;
+            NEXTDOWN_FLOAT = StrictMath::nextDown;
+            NEXTDOWN_DOUBLE = StrictMath::nextDown;
+            NEXTUP_FLOAT = StrictMath::nextUp;
+            NEXTUP_DOUBLE = StrictMath::nextUp;
+            POW = StrictMath::pow;
+            RANDOM = StrictMath::random;
+            RINT = StrictMath::rint;
+            ROUND_DOUBLE = StrictMath::round;
+            ROUND_FLOAT = StrictMath::round;
+            SCALB_DOUBLE = StrictMath::scalb;
+            SCALB_FLOAT = StrictMath::scalb;
+            SIGNUM_DOUBLE = StrictMath::signum;
+            SIGNUM_FLOAT = StrictMath::signum;
+            SIN = StrictMath::sin;
+            SINH = StrictMath::sinh;
+            SQRT = StrictMath::sqrt;
+            SUBTRACTEXACT_INT = StrictMath::subtractExact;
+            SUBTRACTEXACT_LONG = StrictMath::subtractExact;
+            TAN = StrictMath::tan;
+            TANH = StrictMath::tanh;
+            TODEGREES = StrictMath::toDegrees;
+            TOINTEXACT = StrictMath::toIntExact;
+            TORADIANS = StrictMath::toRadians;
+            ULP_DOUBLE = StrictMath::ulp;
+            ULP_FLOAT = StrictMath::ulp;
             break;
 
         default:
