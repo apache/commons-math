@@ -87,7 +87,7 @@ For code now located in the 'commons-math-legacy' module, upgrading
 
 Notes:
  Class 'FastMath' was renamed 'AccurateMath' (now located in package
- 'org.apache.commons.math4.legacy.core.jdkmath').
+ 'org.apache.commons.math4.core.jdkmath').
 
 Caveat:
  Although hundreds of issues have been fixed (see 'git log' and the
@@ -307,7 +307,7 @@ For code now located in the 'commons-math-legacy' module, upgrading
 
 Notes:
  Class 'FastMath' was renamed 'AccurateMath' (now located in package
- 'org.apache.commons.math4.legacy.core.jdkmath').
+ 'org.apache.commons.math4.core.jdkmath').
 
 Caveat:
  Although hundreds of issues have been fixed (see 'git log' and the

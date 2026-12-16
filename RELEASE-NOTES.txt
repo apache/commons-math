@@ -31,7 +31,7 @@ moved from package 'org.apache.commons.math3' and package
 'org.apache.commons.math4.legacy.core'.
 Notes:
 Class 'FastMath' was renamed 'AccurateMath' (now located in package
-'org.apache.commons.math4.legacy.core.jdkmath').
+'org.apache.commons.math4.core.jdkmath').
 Caveat:
 Although hundreds of issues have been fixed (see 'git log' and the
 reports in the bug-tracking system of all the listed components),
