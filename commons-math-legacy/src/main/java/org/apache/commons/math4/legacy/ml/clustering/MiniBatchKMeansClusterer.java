@@ -282,7 +282,7 @@ public class MiniBatchKMeansClusterer<T extends Clusterable>
             if (Double.isNaN(ewaInertia)) {
                 ewaInertia = batchInertia;
             } else {
-                final double alpha = Math.min(batchSize * 2d / (pointSize + 1), 1d);
+                final double alpha = Math.min(batchSize * 2d / (pointSize + 1d), 1d);
                 ewaInertia = ewaInertia * (1 - alpha) + batchInertia * alpha;
             }
 
