@@ -481,16 +481,14 @@ public class OpenMapRealVector extends SparseRealVector
         while (iter.hasNext()) {
             iter.advance();
             double delta = JdkMath.abs(iter.value() - v.getEntry(iter.key()));
-            if (delta > max) {
-                max = delta;
-            }
+            max = JdkMath.max(max, delta);
         }
         iter = v.getEntries().iterator();
         while (iter.hasNext()) {
             iter.advance();
             int key = iter.key();
-            if (!entries.containsKey(key) && iter.value() > max) {
-                max = iter.value();
+            if (!entries.containsKey(key)) {
+                max = JdkMath.max(max, JdkMath.abs(iter.value()));
             }
         }
         return max;
