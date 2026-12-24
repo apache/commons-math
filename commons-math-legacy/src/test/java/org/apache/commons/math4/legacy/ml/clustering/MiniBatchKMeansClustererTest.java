@@ -90,6 +90,80 @@ public class MiniBatchKMeansClustererTest {
     }
 
     /**
+     * The stopping criterion smooths the inertia of the successive mini batches
+     * into an exponentially weighted average, so it has to react to the data
+     * instead of merely counting batches: raising the iteration cap must let
+     * the training loop run past the first {@code maxNoImprovementTimes + 1}
+     * batches.
+     */
+    @Test
+    public void testStoppingCriterionFollowsInertia() {
+        // 400 points in batches of 40, so one pass over the data is 10 batches,
+        // which is also maxNoImprovementTimes + 1 in the runs below.
+        final List<DoublePoint> data = generateFourClusters();
+
+        final int onePass = countDistanceEvaluations(data, 1);
+        final int manyPasses = countDistanceEvaluations(data, 50);
+
+        Assert.assertTrue("training stopped after the first pass in both runs (" +
+                          onePass + " distance evaluations)",
+                          manyPasses > onePass);
+    }
+
+    /**
+     * Clusters the given data and reports how many distance evaluations were
+     * needed. Every mini batch costs the same number of them, so the total
+     * tracks the number of batches that were run.
+     *
+     * @param data Points to cluster.
+     * @param maxIterations Maximum number of passes over the data.
+     * @return the number of distance evaluations.
+     */
+    private int countDistanceEvaluations(List<DoublePoint> data, int maxIterations) {
+        final CountingDistance measure = new CountingDistance();
+        final UniformRandomProvider rng = RandomSource.MT_64.create(2L);
+        new MiniBatchKMeansClusterer<DoublePoint>(4, maxIterations, 40, 1, 40, 9, measure, rng,
+                KMeansPlusPlusClusterer.EmptyClusterStrategy.LARGEST_VARIANCE).cluster(data);
+        return measure.getCount();
+    }
+
+    /**
+     * Generate 400 points around 4 well separated circles.
+     *
+     * @return Generated points.
+     */
+    private List<DoublePoint> generateFourClusters() {
+        final UniformRandomProvider rng = RandomSource.MT_64.create(99L);
+        final List<DoublePoint> data = new ArrayList<>();
+        data.addAll(generateCircle(100, new double[]{0.0, 0.0}, 1.0, rng));
+        data.addAll(generateCircle(100, new double[]{10.0, 0.0}, 1.0, rng));
+        data.addAll(generateCircle(100, new double[]{0.0, 10.0}, 1.0, rng));
+        data.addAll(generateCircle(100, new double[]{10.0, 10.0}, 1.0, rng));
+        return data;
+    }
+
+    /**
+     * Distance measure that counts the number of evaluations.
+     */
+    private static final class CountingDistance implements DistanceMeasure {
+        /** Delegate. */
+        private final DistanceMeasure delegate = new EuclideanDistance();
+        /** Number of evaluations. */
+        private int count;
+
+        @Override
+        public double compute(double[] a, double[] b) {
+            ++count;
+            return delegate.compute(a, b);
+        }
+
+        /** @return the number of evaluations. */
+        int getCount() {
+            return count;
+        }
+    }
+
+    /**
      * Generate points around 4 circles.
      * @param rng RNG.
      * @return Generated points.
