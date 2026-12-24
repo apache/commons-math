@@ -97,12 +97,18 @@ Caveat:
  creating more focused components).
 ">
       <action dev="aherbert" type="fix" due-to="insaf021">
-        MiniBatchKMeansClusterer: Fix integer division in the convergence check
+        "PiecewiseBicubicSplineInterpolatingFunction": Deep copy the input
+        sample values. Correctly validates the length of nested arrays
+        and prevents updates to the argument array from changing the
+        function evaluation.
+      </action>
+      <action dev="aherbert" type="fix" due-to="insaf021">
+        "MiniBatchKMeansClusterer": Fix integer division in the convergence check
         so the batch weight is not zero and the stopping rule can include
         batch improvement.
       </action>
       <action dev="aherbert" type="add" issue="MATH-1630">
-        JdkMath: Add support for using StrictMath (SM) as the implementation of
+        "JdkMath"": Add support for using StrictMath (SM) as the implementation of
         the functions defined in "java.lang.Math".
       </action>
       <action dev="aherbert" type="fix" due-to="insaf021">
