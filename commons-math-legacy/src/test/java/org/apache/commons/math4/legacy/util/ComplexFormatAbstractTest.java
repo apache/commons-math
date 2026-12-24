@@ -307,6 +307,32 @@ public abstract class ComplexFormatAbstractTest {
     }
 
     @Test
+    public void testParseUnitImaginary() {
+        // "format" omits an imaginary magnitude of one.
+        Complex c = Complex.ofCartesian(1, 1);
+        Assert.assertEquals("1 + i", complexFormat.format(c));
+        Assert.assertEquals(c, complexFormat.parse("1 + i"));
+        Assert.assertEquals(c, complexFormat.parse(complexFormat.format(c)));
+
+        c = Complex.ofCartesian(2, -1);
+        Assert.assertEquals("2 - i", complexFormat.format(c));
+        Assert.assertEquals(c, complexFormat.parse(complexFormat.format(c)));
+
+        // A custom imaginary character is honoured.
+        c = Complex.ofCartesian(0, 1);
+        Assert.assertEquals(c, complexFormatJ.parse(complexFormatJ.format(c)));
+    }
+
+    @Test
+    public void testParseUsesImaginaryFormat() {
+        final ComplexFormat fmt = new ComplexFormat(NumberFormat.getInstance(Locale.US),
+                                                    NumberFormat.getInstance(Locale.GERMANY));
+        final Complex c = Complex.ofCartesian(1.5, 2.5);
+        Assert.assertEquals("1.5 + 2,5i", fmt.format(c));
+        Assert.assertEquals(c, fmt.parse(fmt.format(c)));
+    }
+
+    @Test
     public void testConstructorSingleFormat() {
         NumberFormat nf = NumberFormat.getInstance();
         ComplexFormat cf = new ComplexFormat(nf);

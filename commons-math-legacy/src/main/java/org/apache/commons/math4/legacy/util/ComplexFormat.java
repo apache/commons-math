@@ -430,8 +430,13 @@ public class ComplexFormat {
         CompositeFormat.parseAndIgnoreWhitespace(source, pos);
 
         // parse imaginary
-        Number im = CompositeFormat.parseNumber(source, getRealFormat(), pos);
+        Number im = CompositeFormat.parseNumber(source, getImaginaryFormat(), pos);
         if (im == null) {
+            // "format" drops a magnitude of one, so an imaginary character
+            // standing where the magnitude would be denotes a unit imaginary.
+            if (CompositeFormat.parseFixedstring(source, getImaginaryCharacter(), pos)) {
+                return Complex.ofCartesian(re.doubleValue(), sign);
+            }
             // invalid imaginary number
             // set index back to initial, error index should already be set
             pos.setIndex(initialIndex);
