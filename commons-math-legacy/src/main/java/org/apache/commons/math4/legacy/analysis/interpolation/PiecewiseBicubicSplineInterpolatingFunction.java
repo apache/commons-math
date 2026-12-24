@@ -97,16 +97,18 @@ public class PiecewiseBicubicSplineInterpolatingFunction
             throw new DimensionMismatchException(xLen, f.length);
         }
 
-        if (yLen != f[0].length) {
-            throw new DimensionMismatchException(yLen, f[0].length);
-        }
-
         MathArrays.checkOrder(x);
         MathArrays.checkOrder(y);
 
         xval = x.clone();
         yval = y.clone();
-        fval = f.clone();
+        fval = new double[xLen][];
+        for (int i = 0; i < xLen; i++) {
+            if (f[i].length != yLen) {
+                throw new DimensionMismatchException(f[i].length, yLen);
+            }
+            fval[i] = f[i].clone();
+        }
     }
 
     /**

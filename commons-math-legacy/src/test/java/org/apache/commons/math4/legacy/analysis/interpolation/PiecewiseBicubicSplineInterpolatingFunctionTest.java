@@ -127,6 +127,49 @@ public final class PiecewiseBicubicSplineInterpolatingFunctionTest {
     }
 
     /**
+     * A grid whose rows do not all have the same length must be rejected.
+     */
+    @Test
+    public void testPreconditionsJaggedSamples() {
+        final double[] xval = new double[] { 3, 4, 5, 6.5, 7.5 };
+        final double[] yval = new double[] { -4, -3, -1, 2.5, 3.5 };
+        final double[][] zval = new double[xval.length][];
+        for (int i = 0; i < xval.length; i++) {
+            zval[i] = new double[i == 3 ? yval.length - 1 : yval.length];
+        }
+
+        try {
+            new PiecewiseBicubicSplineInterpolatingFunction(xval, yval, zval);
+            Assert.fail("Failed to detect data set array with different row sizes.");
+        } catch (DimensionMismatchException iae) {
+            // Expected.
+        }
+    }
+
+    /**
+     * Changing the sample values after construction must not change the function.
+     */
+    @Test
+    public void testSampleValuesAreCopied() {
+        final double[] xval = new double[] { 3, 4, 5, 6.5, 7.5 };
+        final double[] yval = new double[] { -4, -3, -1, 2.5, 3.5 };
+        final double[][] zval = new double[xval.length][yval.length];
+        for (int i = 0; i < xval.length; i++) {
+            for (int j = 0; j < yval.length; j++) {
+                zval[i][j] = 2 * xval[i] - 3 * yval[j] + 5;
+            }
+        }
+
+        final PiecewiseBicubicSplineInterpolatingFunction bcf =
+            new PiecewiseBicubicSplineInterpolatingFunction(xval, yval, zval);
+        final double expected = bcf.value(4.5, 0.5);
+
+        zval[2][2] += 1e6;
+
+        Assert.assertEquals(expected, bcf.value(4.5, 0.5), 0d);
+    }
+
+    /**
      * Interpolating a plane.
      * <p>
      * z = 2 x - 3 y + 5
