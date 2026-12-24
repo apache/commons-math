@@ -1309,6 +1309,16 @@ public class AccurateMathTest {
         assertEquals(Double.POSITIVE_INFINITY, AccurateMath.scalb(+1.1102230246251565E-16,  2147483647), 0D);
         assertEquals(Double.NEGATIVE_INFINITY, AccurateMath.scalb(-2.2250738585072014E-308, 2147483647), 0D);
         assertEquals(Double.POSITIVE_INFINITY, AccurateMath.scalb(+2.2250738585072014E-308, 2147483647), 0D);
+        // Scaling into the subnormal range rounds to nearest; an exact tie rounds to even
+        assertEquals(0,                        AccurateMath.scalb(1.0,                      -1075), 0D);
+        assertEquals(2 * Double.MIN_VALUE,     AccurateMath.scalb(3.0,                      -1075), 0D);
+        assertEquals(2 * Double.MIN_VALUE,     AccurateMath.scalb(5.0,                      -1075), 0D);
+        assertEquals(4 * Double.MIN_VALUE,     AccurateMath.scalb(7.0,                      -1075), 0D);
+        assertEquals(434 * Double.MIN_VALUE,   AccurateMath.scalb(869.0,                    -1075), 0D);
+        assertEquals(-2 * Double.MIN_VALUE,    AccurateMath.scalb(-5.0,                     -1075), 0D);
+        // Below the tie the result is still rounded up
+        assertEquals(Double.MIN_VALUE,         AccurateMath.scalb(3.0,                      -1076), 0D);
+        assertEquals(217 * Double.MIN_VALUE,   AccurateMath.scalb(869.0,                    -1076), 0D);
     }
 
     @Test
@@ -1327,6 +1337,49 @@ public class AccurateMathTest {
         assertEquals(Float.NEGATIVE_INFINITY, AccurateMath.scalb(-1.1e-7f, 152), 0F);
         assertEquals(Float.POSITIVE_INFINITY, AccurateMath.scalb(3.4028235E38f, 2147483647), 0F);
         assertEquals(Float.NEGATIVE_INFINITY, AccurateMath.scalb(-3.4028235E38f, 2147483647), 0F);
+        // Scaling into the subnormal range rounds to nearest; an exact tie rounds to even
+        assertEquals(0, AccurateMath.scalb(1.0f, -150), 0F);
+        assertEquals(2 * Float.MIN_VALUE, AccurateMath.scalb(3.0f, -150), 0F);
+        assertEquals(2 * Float.MIN_VALUE, AccurateMath.scalb(5.0f, -150), 0F);
+        assertEquals(4 * Float.MIN_VALUE, AccurateMath.scalb(7.0f, -150), 0F);
+        assertEquals(434 * Float.MIN_VALUE, AccurateMath.scalb(869.0f, -150), 0F);
+        assertEquals(-2 * Float.MIN_VALUE, AccurateMath.scalb(-5.0f, -150), 0F);
+        // Below the tie the result is still rounded up
+        assertEquals(Float.MIN_VALUE, AccurateMath.scalb(3.0f, -151), 0F);
+        assertEquals(217 * Float.MIN_VALUE, AccurateMath.scalb(869.0f, -151), 0F);
+    }
+
+    @Test
+    public void testScalbSubnormalRounding() {
+        // Every scale factor that drives a normal number into the subnormal range,
+        // against the correctly rounded reference.
+        final long[] doubleMantissas = {0, 1, 2, 3, 0x7ffffffffffffL, 0x8000000000000L, 0xfffffffffffffL};
+        for (int n = -1023; n >= -1080; n--) {
+            for (int biasedExp = 1; biasedExp <= 2046; biasedExp++) {
+                for (final long mantissa : doubleMantissas) {
+                    final double d = Double.longBitsToDouble(((long) biasedExp << 52) | mantissa);
+                    final double expected = StrictMath.scalb(d, n);
+                    final double actual = AccurateMath.scalb(d, n);
+                    if (Double.compare(expected, actual) != 0) {
+                        fail("scalb(" + d + ", " + n + "): expected " + expected + " but was " + actual);
+                    }
+                }
+            }
+        }
+
+        final int[] floatMantissas = {0, 1, 2, 3, 0x3fffff, 0x400000, 0x7fffff};
+        for (int n = -127; n >= -160; n--) {
+            for (int biasedExp = 1; biasedExp <= 254; biasedExp++) {
+                for (final int mantissa : floatMantissas) {
+                    final float f = Float.intBitsToFloat((biasedExp << 23) | mantissa);
+                    final float expected = StrictMath.scalb(f, n);
+                    final float actual = AccurateMath.scalb(f, n);
+                    if (Float.compare(expected, actual) != 0) {
+                        fail("scalb(" + f + "f, " + n + "): expected " + expected + " but was " + actual);
+                    }
+                }
+            }
+        }
     }
 
     @Test
