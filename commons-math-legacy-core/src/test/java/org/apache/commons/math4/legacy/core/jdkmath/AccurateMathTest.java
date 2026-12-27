@@ -250,6 +250,29 @@ public class AccurateMathTest {
         assertEquals(0, maxErr, 2);
     }
 
+    // MATH-1701. Reference values computed with MPFR at 192-bit precision.
+    @Test
+    public void testAcoshNearOne() {
+        final double nearOne = 2.10734242554470155035e-8;
+        final double small = 1.22070312424208774979e-4;
+        assertEquals(nearOne, AccurateMath.acosh(Math.nextUp(1.0)), 2 * Math.ulp(nearOne));
+        assertEquals(small, AccurateMath.acosh(1 + 0x1.0p-27), 2 * Math.ulp(small));
+    }
+
+    @Test
+    public void testAsinhAboveSeriesCutoff() {
+        final double expected = 0.24066991462019932489;
+        assertEquals(expected, AccurateMath.asinh(0.243), 2 * Math.ulp(expected));
+        assertTrue(AccurateMath.asinh(0.167) <= AccurateMath.asinh(Math.nextUp(0.167)));
+    }
+
+    @Test
+    public void testAtanhAboveSeriesCutoff() {
+        final double expected = 0.18715497016418442345;
+        assertEquals(expected, AccurateMath.atanh(0.185), 2 * Math.ulp(expected));
+        assertTrue(AccurateMath.atanh(0.15) <= AccurateMath.atanh(Math.nextUp(0.15)));
+    }
+
     @Test
     public void testHyperbolicInversesSpecial() {
         // Added to JDK 27.
