@@ -249,4 +249,32 @@ public class RRQRDecompositionTest {
         RRQRDecomposition qr = new RRQRDecomposition(m.transpose());
         Assert.assertEquals(4, qr.getRank(1e-14));
     }
+
+    @Test
+    public void testRankZeroMatrix() {
+        final int[][] dimensions = {{1, 1}, {1, 3}, {3, 1}, {3, 3}, {2, 4}, {4, 2}};
+        for (final int[] d : dimensions) {
+            final RRQRDecomposition qr = new RRQRDecomposition(new Array2DRowRealMatrix(d[0], d[1]));
+            final String msg = d[0] + "x" + d[1];
+            Assert.assertEquals(msg, 0, qr.getRank(0));
+            Assert.assertEquals(msg, 0, qr.getRank(1e-10));
+        }
+    }
+
+    @Test
+    public void testRankSingleNonZeroEntry() {
+        final int[][] dimensions = {{1, 1}, {1, 3}, {3, 1}, {3, 3}, {2, 4}, {4, 2}};
+        for (final int[] d : dimensions) {
+            for (int i = 0; i < d[0]; i++) {
+                for (int j = 0; j < d[1]; j++) {
+                    final RealMatrix m = new Array2DRowRealMatrix(d[0], d[1]);
+                    m.setEntry(i, j, -1e-20);
+                    final RRQRDecomposition qr = new RRQRDecomposition(m);
+                    final String msg = d[0] + "x" + d[1] + " (" + i + "," + j + ")";
+                    Assert.assertEquals(msg, 1, qr.getRank(0));
+                    Assert.assertEquals(msg, 1, qr.getRank(1e-10));
+                }
+            }
+        }
+    }
 }

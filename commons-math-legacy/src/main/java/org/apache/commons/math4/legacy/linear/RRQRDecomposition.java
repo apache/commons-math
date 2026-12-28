@@ -158,6 +158,7 @@ public class RRQRDecomposition extends QRDecomposition {
      * lastNorm is the Frobenius norm of the previous submatrix,
      * rNorm is is the Frobenius norm of the complete matrix
      * </p>
+     * <p>The rank is 0 if rNorm is zero.</p>
      *
      * @param dropThreshold threshold triggering rank computation
      * @return effective numerical matrix rank
@@ -169,6 +170,9 @@ public class RRQRDecomposition extends QRDecomposition {
         int rank        = 1;
         double lastNorm = r.getFrobeniusNorm();
         double rNorm    = lastNorm;
+        if (rNorm == 0) {
+            return 0;
+        }
         while (rank < JdkMath.min(rows, columns)) {
             double thisNorm = r.getSubMatrix(rank, rows - 1, rank, columns - 1).getFrobeniusNorm();
             if (thisNorm == 0 || (thisNorm / lastNorm) * rNorm < dropThreshold) {
