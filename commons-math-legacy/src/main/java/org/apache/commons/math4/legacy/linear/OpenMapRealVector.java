@@ -669,12 +669,16 @@ public class OpenMapRealVector extends SparseRealVector
         temp = Double.doubleToLongBits(epsilon);
         result = prime * result + (int) (temp ^ (temp >>> 32));
         result = prime * result + virtualSize;
+        int entriesHash = 0;
         Iterator iter = entries.iterator();
         while (iter.hasNext()) {
             iter.advance();
             temp = Double.doubleToLongBits(iter.value());
-            result = prime * result + (int) (temp ^ (temp >>32));
+            if (temp != 0L) {
+                entriesHash += iter.key() ^ (int) (temp ^ (temp >>> 32));
+            }
         }
+        result = prime * result + entriesHash;
         return result;
     }
 
