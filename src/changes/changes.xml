@@ -96,6 +96,10 @@ Caveat:
  to support the whole codebase (it was one of the main reasons for
  creating more focused components).
 ">
+      <action dev="aherbert" type="fix" due-to="w15115">
+        "OpenMapRealVector": Ensure hashCode is independent of sparse map
+        iteration order preserving the contract of hashCode and equals.
+      </action>
       <action dev="aherbert" type="fix" due-to="jahandadirfan">
         "RRQRDecomposition.getRank": Return rank zero for a zero matrix of any size.
         Fixes previous behaviour that started the rank at 1 and incremented
