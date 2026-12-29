@@ -118,6 +118,27 @@ public class SparseRealVectorTest extends RealVectorAbstractTest {
     }
 
     @Test
+    public void testHashCodeConsistentWithEquals() {
+        // Keys 0 and 34 collide in the default-sized OpenIntToDoubleHashMap (capacity 32)
+        final OpenMapRealVector v1 = new OpenMapRealVector(100);
+        v1.setEntry(0, 1.0);
+        v1.setEntry(34, 2.0);
+
+        final OpenMapRealVector v2 = new OpenMapRealVector(100);
+        v2.setEntry(34, 2.0);
+        v2.setEntry(0, 1.0);
+
+        Assert.assertEquals(v1, v2);
+        Assert.assertEquals(v1.hashCode(), v2.hashCode());
+
+        final OpenMapRealVector z1 = new OpenMapRealVector(10, 0.0);
+        final OpenMapRealVector z2 = new OpenMapRealVector(10, 0.0);
+        z2.setEntry(0, 0.0);
+        Assert.assertEquals(z1, z2);
+        Assert.assertEquals(z1.hashCode(), z2.hashCode());
+    }
+
+    @Test
     @Override
     public void testEbeMultiplyMixedTypes() {
         doTestEbeBinaryOperation(BinaryOperation.MUL, true, true);
