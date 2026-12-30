@@ -74,7 +74,7 @@ public class BisectionSolver extends AbstractUnivariateSolver {
             fmin = computeObjectiveValue(min);
             fm = computeObjectiveValue(m);
 
-            if (fm * fmin > 0) {
+            if (JdkMath.signum(fm) * JdkMath.signum(fmin) > 0) {
                 // max and m bracket the root.
                 min = m;
             } else {

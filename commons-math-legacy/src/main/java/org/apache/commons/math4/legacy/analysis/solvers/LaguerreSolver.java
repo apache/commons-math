@@ -107,7 +107,7 @@ public class LaguerreSolver extends AbstractPolynomialSolver {
         }
 
         // Reduce interval if min and initial bracket the root.
-        if (yInitial * yMin < 0) {
+        if (JdkMath.signum(yInitial) * JdkMath.signum(yMin) < 0) {
             return laguerre(min, initial);
         }
 
@@ -118,7 +118,7 @@ public class LaguerreSolver extends AbstractPolynomialSolver {
         }
 
         // Reduce interval if initial and max bracket the root.
-        if (yInitial * yMax < 0) {
+        if (JdkMath.signum(yInitial) * JdkMath.signum(yMax) < 0) {
             return laguerre(initial, max);
         }
 

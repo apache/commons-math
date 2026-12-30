@@ -168,7 +168,7 @@ public class BracketingNthOrderBrentSolver
 
         int nbPoints;
         int signChangeIndex;
-        if (y[0] * y[1] < 0) {
+        if (JdkMath.signum(y[0]) * JdkMath.signum(y[1]) < 0) {
 
             // reduce interval if it brackets the root
             nbPoints        = 2;
@@ -182,7 +182,7 @@ public class BracketingNthOrderBrentSolver
                 return x[2];
             }
 
-            if (y[1] * y[2] < 0) {
+            if (JdkMath.signum(y[1]) * JdkMath.signum(y[2]) < 0) {
                 // use all computed point as a start sampling array for solving
                 nbPoints        = 3;
                 signChangeIndex = 2;
@@ -322,7 +322,7 @@ public class BracketingNthOrderBrentSolver
             ++nbPoints;
 
             // update the bracketing interval
-            if (nextY * yA <= 0) {
+            if (JdkMath.signum(nextY) * JdkMath.signum(yA) <= 0) {
                 // the sign change occurs before the inserted point
                 xB = nextX;
                 yB = nextY;

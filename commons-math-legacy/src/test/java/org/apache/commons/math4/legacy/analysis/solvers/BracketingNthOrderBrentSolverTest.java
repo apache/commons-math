@@ -23,6 +23,7 @@ import org.apache.commons.math4.legacy.analysis.differentiation.DerivativeStruct
 import org.apache.commons.math4.legacy.analysis.differentiation.UnivariateDifferentiableFunction;
 import org.apache.commons.math4.legacy.exception.NumberIsTooSmallException;
 import org.apache.commons.math4.legacy.exception.TooManyEvaluationsException;
+import org.apache.commons.math4.core.jdkmath.JdkMath;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -94,6 +95,16 @@ public final class BracketingNthOrderBrentSolverTest extends BaseSecantSolverAbs
         Assert.assertEquals(0, sharpTurn.value(result), solver.getFunctionValueAccuracy());
         Assert.assertTrue(sharpTurn.value(result) >= 0);
         Assert.assertEquals(-0.5, result, 1.0e-10);
+    }
+
+    @Test
+    public void testSmallFunctionValues() {
+        // exp(-x) - 1e-200 changes sign at 200 * ln(10), but the product of the
+        // two endpoint values underflows to zero.
+        final UnivariateFunction f = x -> JdkMath.exp(-x) - 1e-200;
+        final BracketingNthOrderBrentSolver solver =
+                new BracketingNthOrderBrentSolver(1.0e-12, 1.0e-10, 1.0e-250, 5);
+        Assert.assertEquals(200 * JdkMath.log(10), solver.solve(200, f, 400, 500), 1.0e-8);
     }
 
     @Test

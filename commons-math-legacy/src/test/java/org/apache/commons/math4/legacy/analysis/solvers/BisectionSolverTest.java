@@ -87,4 +87,13 @@ public final class BisectionSolverTest {
         BisectionSolver solver = new BisectionSolver();
         Assert.assertEquals(JdkMath.PI, solver.solve(100, f, 3.0, 3.2, 3.1), solver.getAbsoluteAccuracy());
     }
+
+    @Test
+    public void testSmallFunctionValues() {
+        // exp(-x) - 1e-200 has its root at 200 * ln(10); once the search interval
+        // is close to it, the product of the two function values underflows to zero.
+        final UnivariateFunction f = x -> JdkMath.exp(-x) - 1e-200;
+        final BisectionSolver solver = new BisectionSolver(1e-9);
+        Assert.assertEquals(200 * JdkMath.log(10), solver.solve(200, f, 0, 1000), 1e-6);
+    }
 }

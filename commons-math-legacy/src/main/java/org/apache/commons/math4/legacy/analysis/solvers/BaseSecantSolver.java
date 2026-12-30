@@ -177,7 +177,7 @@ public abstract class BaseSecantSolver
             }
 
             // Update the bounds with the new approximation.
-            if (f1 * fx < 0) {
+            if (JdkMath.signum(f1) * JdkMath.signum(fx) < 0) {
                 // The value of x1 has switched to the other bound, thus inverting
                 // the interval.
                 x0 = x1;

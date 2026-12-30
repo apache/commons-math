@@ -229,7 +229,7 @@ public class FieldBracketingNthOrderBrentSolver<T extends RealFieldElement<T>>
 
         int nbPoints;
         int signChangeIndex;
-        if (y[0].multiply(y[1]).getReal() < 0) {
+        if (y[0].signum().multiply(y[1].signum()).getReal() < 0) {
 
             // reduce interval if it brackets the root
             nbPoints        = 2;
@@ -244,7 +244,7 @@ public class FieldBracketingNthOrderBrentSolver<T extends RealFieldElement<T>>
                 return x[2];
             }
 
-            if (y[1].multiply(y[2]).getReal() < 0) {
+            if (y[1].signum().multiply(y[2].signum()).getReal() < 0) {
                 // use all computed point as a start sampling array for solving
                 nbPoints        = 3;
                 signChangeIndex = 2;
@@ -384,7 +384,7 @@ public class FieldBracketingNthOrderBrentSolver<T extends RealFieldElement<T>>
             ++nbPoints;
 
             // update the bracketing interval
-            if (nextY.multiply(yA).getReal() <= 0) {
+            if (nextY.signum().multiply(yA.signum()).getReal() <= 0) {
                 // the sign change occurs before the inserted point
                 xB = nextX;
                 yB = nextY;
