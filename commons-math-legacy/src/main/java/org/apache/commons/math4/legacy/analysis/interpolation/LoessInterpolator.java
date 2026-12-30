@@ -288,6 +288,8 @@ public class LoessInterpolator
                 // (section "Univariate linear case")
                 // and http://en.wikipedia.org/wiki/Weighted_least_squares
                 // (section "Weighted least squares")
+                // The abscissae are taken relative to x to avoid cancellation
+                // when they are large compared to their spacing.
                 double sumWeights = 0;
                 double sumX = 0;
                 double sumXSquared = 0;
@@ -295,9 +297,9 @@ public class LoessInterpolator
                 double sumXY = 0;
                 double denom = JdkMath.abs(1.0 / (xval[edge] - x));
                 for (int k = ileft; k <= iright; ++k) {
-                    final double xk   = xval[k];
+                    final double xk   = xval[k] - x;
                     final double yk   = yval[k];
-                    final double dist = (k < i) ? x - xk : xk - x;
+                    final double dist = JdkMath.abs(xk);
                     final double w    = tricube(dist * denom) * robustnessWeights[k] * weights[k];
                     final double xkw  = xk * w;
                     sumWeights += w;
@@ -319,9 +321,8 @@ public class LoessInterpolator
                     beta = (meanXY - meanX * meanY) / (meanXSquared - meanX * meanX);
                 }
 
-                final double alpha = meanY - beta * meanX;
-
-                res[i] = beta * x + alpha;
+                // Value of the fit at x
+                res[i] = meanY - beta * meanX;
                 residuals[i] = JdkMath.abs(yval[i] - res[i]);
             }
 

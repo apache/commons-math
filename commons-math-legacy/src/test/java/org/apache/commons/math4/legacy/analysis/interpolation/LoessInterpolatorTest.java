@@ -332,4 +332,26 @@ public class LoessInterpolatorTest {
             x += dx * (1 + (2 * JdkMath.random() - 1) * xnoise);
         }
     }
+
+    @Test
+    public void testLargeAbscissae() {
+        // The result must not depend on the origin of the abscissae
+        final int n = 40;
+        final double[] x = new double[n];
+        final double[] y = new double[n];
+        for (int i = 0; i < n; i++) {
+            x[i] = i;
+            y[i] = JdkMath.sin(0.15 * i) + 0.1 * JdkMath.cos(5 * i);
+        }
+        final LoessInterpolator li = new LoessInterpolator(0.3, 2);
+        final double[] expected = li.smooth(x, y);
+
+        for (final double offset : new double[] {1e5, 1e8, 1.7e9, 1.7e12}) {
+            final double[] shifted = new double[n];
+            for (int i = 0; i < n; i++) {
+                shifted[i] = offset + x[i];
+            }
+            Assert.assertArrayEquals("offset " + offset, expected, li.smooth(shifted, y), 1e-12);
+        }
+    }
 }
