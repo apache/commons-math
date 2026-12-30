@@ -57,7 +57,7 @@ public final class FastCosineTransformerTest
             128
         };
         this.relativeTolerance = new double[] {
-            1e-15, 1e-15, 1e-14, 1e-13, 1e-13, 1e-12, 1e-11, 1e-10
+            1e-15, 1e-15, 1e-14, 1e-14, 1e-14, 1e-14, 5e-14, 5e-14
         };
     }
 

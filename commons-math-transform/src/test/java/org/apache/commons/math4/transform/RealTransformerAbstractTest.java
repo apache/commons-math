@@ -236,8 +236,9 @@ public abstract class RealTransformerAbstractTest {
      * {@link #createRealData(int) createRealData(i)}. The actual
      * transform is computed and compared to the expected transform, return by
      * {@link #transform(double[], boolean)}. Actual and expected values
-     * should be equal to within the relative error returned by
-     * {@link #getRelativeTolerance(int) getRelativeTolerance(i)}.
+     * should be equal to within the error returned by
+     * {@link #getRelativeTolerance(int) getRelativeTolerance(i)}, relative to
+     * the largest expected value.
      */
     @Test
     public void testTransformReal() {
@@ -259,8 +260,9 @@ public abstract class RealTransformerAbstractTest {
      * returned by {@link #getValidFunction()} is
      * sampled. The actual transform is computed and compared to the expected
      * transform, return by {@link #transform(double[], boolean)}. Actual
-     * and expected values should be equal to within the relative error returned
-     * by {@link #getRelativeTolerance(int) getRelativeTolerance(i)}.
+     * and expected values should be equal to within the error returned
+     * by {@link #getRelativeTolerance(int) getRelativeTolerance(i)}, relative
+     * to the largest expected value.
      */
     @Test
     public void testTransformFunction() {
@@ -289,6 +291,20 @@ public abstract class RealTransformerAbstractTest {
         return data;
     }
 
+    /**
+     * Returns the largest absolute value of the array.
+     *
+     * @param values the array
+     * @return the maximum of the absolute values
+     */
+    private static double maxAbs(final double[] values) {
+        double max = 0;
+        for (final double v : values) {
+            max = Math.max(max, Math.abs(v));
+        }
+        return max;
+    }
+
     // Actual tests.
 
     private void doTestTransformReal(final int n,
@@ -298,8 +314,8 @@ public abstract class RealTransformerAbstractTest {
         final double[] x = createRealData(n);
         final double[] expected = transform(x, type);
         final double[] actual = transformer.apply(x);
+        final double delta = tol * maxAbs(expected);
         for (int i = 0; i < n; i++) {
-            final double delta = tol * Math.abs(expected[i]);
             final String msg = String.format("%d, %d (%g, %g)", n, i, tol, delta);
             Assert.assertEquals(msg, expected[i], actual[i], delta);
         }
@@ -319,9 +335,9 @@ public abstract class RealTransformerAbstractTest {
         }
         final double[] expected = transform(x, type);
         final double[] actual = transformer.apply(f, a, b, n);
+        final double delta = tol * maxAbs(expected);
         for (int i = 0; i < n; i++) {
-            final String msg = String.format("%d, %d", n, i);
-            final double delta = tol * Math.abs(expected[i]);
+            final String msg = String.format("%d, %d (%g, %g)", n, i, tol, delta);
             Assert.assertEquals(msg, expected[i], actual[i], delta);
         }
     }
