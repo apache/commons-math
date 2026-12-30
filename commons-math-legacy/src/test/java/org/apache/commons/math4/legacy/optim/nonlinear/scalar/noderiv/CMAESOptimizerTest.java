@@ -375,6 +375,59 @@ public class CMAESOptimizerTest {
                 1e-10, 1e-4, 1000000, expected);
      }
 
+    /**
+     * Rescaling the coordinates together with the input sigma must not change
+     * the number of evaluations that are needed.
+     */
+    @Test
+    public void testSigmaPerCoordinate() {
+        final int expected = countEvaluations(1);
+        final int actual = countEvaluations(1e4);
+        Assert.assertTrue(actual + " evaluations, expected about " + expected,
+                          actual < 1.2 * expected);
+    }
+
+    /**
+     * Counts the evaluations needed to minimize a sphere function whose
+     * coordinates have different scales.
+     *
+     * @param maxScale Scale of the last coordinate (the first one is 1).
+     * @return the total number of evaluations for several (fixed) seeds.
+     */
+    private static int countEvaluations(double maxScale) {
+        final int dim = 6;
+        final double[] scale = new double[dim];
+        final double[] sigma = new double[dim];
+        for (int i = 0; i < dim; i++) {
+            scale[i] = JdkMath.pow(maxScale, i / (dim - 1.0));
+            sigma[i] = 0.3 * scale[i];
+        }
+        final MultivariateFunction sphere = x -> {
+            double sum = 0;
+            for (int i = 0; i < dim; i++) {
+                final double v = x[i] / scale[i];
+                sum += v * v;
+            }
+            return sum;
+        };
+
+        int count = 0;
+        for (int seed = 0; seed < 10; seed++) {
+            final CMAESOptimizer optim = new CMAESOptimizer(30000, 1e-12, true, 0, 0,
+                                                            RandomSource.MT_64.create(seed),
+                                                            false, null);
+            optim.optimize(new MaxEval(100000),
+                           new ObjectiveFunction(sphere),
+                           GoalType.MINIMIZE,
+                           new InitialGuess(scale),
+                           SimpleBounds.unbounded(dim),
+                           new Sigma(sigma),
+                           new PopulationSize(10));
+            count += optim.getEvaluations();
+        }
+        return count;
+    }
+
     @Test
     public void testMath864() {
         final CMAESOptimizer optimizer
