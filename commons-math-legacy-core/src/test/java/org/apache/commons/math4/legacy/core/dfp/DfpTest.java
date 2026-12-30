@@ -1554,6 +1554,18 @@ public class DfpTest extends ExtendedFieldElementAbstractTest<Dfp> {
         test(field.newDfp("1234.0000000000000001").ceil(),
              field.newDfp("1235"),
              DfpField.FLAG_INEXACT, "Ceil #1");
+
+        test(field.newDfp("0.00001").ceil(),
+             field.newDfp("1"),
+             DfpField.FLAG_INEXACT, "Ceil #2");
+
+        test(field.newDfp("1e-100").ceil(),
+             field.newDfp("1"),
+             DfpField.FLAG_INEXACT, "Ceil #3");
+
+        test(field.newDfp("-0.00001").ceil(),
+             field.newDfp("0"),
+             DfpField.FLAG_INEXACT, "Ceil #4");
     }
 
     @Override
@@ -1562,6 +1574,18 @@ public class DfpTest extends ExtendedFieldElementAbstractTest<Dfp> {
         test(field.newDfp("1234.9999999999999999").floor(),
              field.newDfp("1234"),
              DfpField.FLAG_INEXACT, "Floor #1");
+
+        test(field.newDfp("-0.00001").floor(),
+             field.newDfp("-1"),
+             DfpField.FLAG_INEXACT, "Floor #2");
+
+        test(field.newDfp("-1e-100").floor(),
+             field.newDfp("-1"),
+             DfpField.FLAG_INEXACT, "Floor #3");
+
+        test(field.newDfp("0.00001").floor(),
+             field.newDfp("0"),
+             DfpField.FLAG_INEXACT, "Floor #4");
     }
 
     @Override
