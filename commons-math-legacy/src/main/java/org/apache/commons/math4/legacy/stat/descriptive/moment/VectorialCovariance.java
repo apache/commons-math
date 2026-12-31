@@ -27,11 +27,11 @@ import org.apache.commons.math4.legacy.linear.RealMatrix;
  * @since 1.2
  */
 public class VectorialCovariance {
-    /** Sums for each component. */
-    private final double[] sums;
+    /** Mean of each component. */
+    private final double[] means;
 
-    /** Sums of products for each component. */
-    private final double[] productsSums;
+    /** Sums of products of the deviations from the means. */
+    private final double[] deviationProductsSums;
 
     /** Indicator for bias correction. */
     private final boolean isBiasCorrected;
@@ -45,9 +45,9 @@ public class VectorialCovariance {
      * otherwise computes the biased population covariance
      */
     public VectorialCovariance(int dimension, boolean isBiasCorrected) {
-        sums         = new double[dimension];
-        productsSums = new double[dimension * (dimension + 1) / 2];
-        n            = 0;
+        means = new double[dimension];
+        deviationProductsSums = new double[dimension * (dimension + 1) / 2];
+        n = 0;
         this.isBiasCorrected = isBiasCorrected;
     }
 
@@ -57,17 +57,22 @@ public class VectorialCovariance {
      * @throws DimensionMismatchException if the vector does not have the right dimension
      */
     public void increment(double[] v) throws DimensionMismatchException {
-        if (v.length != sums.length) {
-            throw new DimensionMismatchException(v.length, sums.length);
-        }
-        int k = 0;
-        for (int i = 0; i < v.length; ++i) {
-            sums[i] += v[i];
-            for (int j = 0; j <= i; ++j) {
-                productsSums[k++] += v[i] * v[j];
-            }
+        if (v.length != means.length) {
+            throw new DimensionMismatchException(v.length, means.length);
         }
         n++;
+        // Update the deviations from the current means. Summing the products
+        // of the values would cancel when the means are large.
+        final double factor = (n - 1.0) / n;
+        final double[] delta = new double[v.length];
+        int k = 0;
+        for (int i = 0; i < v.length; ++i) {
+            delta[i] = v[i] - means[i];
+            means[i] += delta[i] / n;
+            for (int j = 0; j <= i; ++j) {
+                deviationProductsSums[k++] += factor * delta[i] * delta[j];
+            }
+        }
     }
 
     /**
@@ -76,15 +81,15 @@ public class VectorialCovariance {
      */
     public RealMatrix getResult() {
 
-        int dimension = sums.length;
+        int dimension = means.length;
         RealMatrix result = MatrixUtils.createRealMatrix(dimension, dimension);
 
         if (n > 1) {
-            double c = 1.0 / (n * (isBiasCorrected ? (n - 1) : n));
+            final double divisor = isBiasCorrected ? n - 1 : n;
             int k = 0;
             for (int i = 0; i < dimension; ++i) {
                 for (int j = 0; j <= i; ++j) {
-                    double e = c * (n * productsSums[k++] - sums[i] * sums[j]);
+                    double e = deviationProductsSums[k++] / divisor;
                     result.setEntry(i, j, e);
                     result.setEntry(j, i, e);
                 }
@@ -107,7 +112,7 @@ public class VectorialCovariance {
      */
     public void clear() {
         n = 0;
-        Arrays.fill(sums, 0.0);
-        Arrays.fill(productsSums, 0.0);
+        Arrays.fill(means, 0.0);
+        Arrays.fill(deviationProductsSums, 0.0);
     }
 }
