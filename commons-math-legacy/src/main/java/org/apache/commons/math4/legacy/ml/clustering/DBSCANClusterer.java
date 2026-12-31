@@ -18,8 +18,8 @@ package org.apache.commons.math4.legacy.ml.clustering;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
-import java.util.HashSet;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -133,7 +133,8 @@ public class DBSCANClusterer<T extends Clusterable> extends Clusterer<T> {
         NullArgumentException.check(points);
 
         final List<Cluster<T>> clusters = new ArrayList<>();
-        final Map<Clusterable, PointStatus> visited = new HashMap<>();
+        // Points are compared by reference as different points can have the same coordinates
+        final Map<Clusterable, PointStatus> visited = new IdentityHashMap<>();
 
         for (final T point : points) {
             if (visited.get(point) != null) {
@@ -213,7 +214,8 @@ public class DBSCANClusterer<T extends Clusterable> extends Clusterer<T> {
      * @return merged lists
      */
     private List<T> merge(final List<T> one, final List<T> two) {
-        final Set<T> oneSet = new HashSet<>(one);
+        final Set<T> oneSet = Collections.newSetFromMap(new IdentityHashMap<>());
+        oneSet.addAll(one);
         two.stream().filter(item -> !oneSet.contains(item)).forEach(one::add);
         return one;
     }

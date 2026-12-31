@@ -16,6 +16,7 @@
  */
 package org.apache.commons.math4.legacy.ml.clustering;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -184,5 +185,44 @@ public class DBSCANClustererTest {
     public void testNullDataset() {
         DBSCANClusterer<DoublePoint> clusterer = new DBSCANClusterer<>(2.0, 5);
         clusterer.cluster(null);
+    }
+
+    /**
+     * Points with the same coordinates must all be in the result.
+     */
+    @Test
+    public void testClusterDuplicatePoints() {
+        final double[][] data = {
+            {1, 1}, {1, 1}, {1, 1}, {2, 1}, {2, 1},
+            {8, 8}, {8, 8}, {8, 8},
+            {20, 20}
+        };
+        final List<DoublePoint> points = new ArrayList<>();
+        for (final double[] p : data) {
+            points.add(new DoublePoint(p));
+        }
+
+        final List<Cluster<DoublePoint>> clusters = new DBSCANClusterer<DoublePoint>(1.5, 2).cluster(points);
+
+        // The last point is noise
+        Assert.assertEquals(2, clusters.size());
+        Assert.assertEquals(points.subList(0, 5), clusters.get(0).getPoints());
+        Assert.assertEquals(points.subList(5, 8), clusters.get(1).getPoints());
+    }
+
+    /**
+     * A chain of duplicate points where the cluster must be expanded.
+     */
+    @Test
+    public void testClusterDuplicatePointsChain() {
+        final List<DoublePoint> points = new ArrayList<>();
+        for (int i = 0; i < 20; i++) {
+            points.add(new DoublePoint(new double[] {i / 2}));
+        }
+
+        final List<Cluster<DoublePoint>> clusters = new DBSCANClusterer<DoublePoint>(1, 3).cluster(points);
+
+        Assert.assertEquals(1, clusters.size());
+        Assert.assertEquals(20, clusters.get(0).getPoints().size());
     }
 }
