@@ -233,7 +233,7 @@ public class ExceptionContext implements Serializable {
             // Step 4.
             out.writeInt(aLen);
             for (int j = 0; j < aLen; j++) {
-                if (args[j] instanceof Serializable) {
+                if (args[j] == null || args[j] instanceof Serializable) {
                     // Step 5a.
                     out.writeObject(args[j]);
                 } else {
@@ -289,7 +289,7 @@ public class ExceptionContext implements Serializable {
             // Step 2.
             out.writeObject(entry.getKey());
             final Object value = entry.getValue();
-            if (value instanceof Serializable) {
+            if (value == null || value instanceof Serializable) {
                 // Step 3a.
                 out.writeObject(value);
             } else {
