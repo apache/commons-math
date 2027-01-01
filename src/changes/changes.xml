@@ -97,6 +97,10 @@ Caveat:
  creating more focused components).
 ">
       <action dev="aherbert" type="fix" due-to="Poorav Rastogi">
+        "DBSCANClusterer": Fix clusters of points with identical
+        coordinates from dropping all but the first identical point.
+      </action>
+      <action dev="aherbert" type="fix" due-to="Poorav Rastogi">
         "Dfp": Fix floor and ceil to round away from zero for small
         magnitudes less than 1e-4.
       </action>
