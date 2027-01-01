@@ -718,6 +718,71 @@ public class EigenDecompositionTest {
     }
 
     /**
+     * Verifies operation on very small values of an unsymmetric matrix.
+     */
+    @Test
+    public void testTinyValuesUnsymmetric() {
+        // Eigenvalues: 1, 4, 2 - 3i, 2 + 3i.
+        final RealMatrix m = MatrixUtils.createRealMatrix(new double[][] {
+                {1, 2, 0, 1},
+                {0, 4, 1, 0},
+                {0, 0, 2, 3},
+                {0, 0, -3, 2}
+        });
+        // Change the basis to get a full matrix.
+        final RealMatrix b = MatrixUtils.createRealMatrix(new double[][] {
+                {1, 1, 0, 1},
+                {0, 1, 1, 2},
+                {1, 0, 1, 1},
+                {2, 1, 0, 0}
+        });
+        final RealMatrix full = b.multiply(m).multiply(MatrixUtils.inverse(b));
+
+        for (int exp = 0; exp >= -100; exp -= 5) {
+            final double scale = JdkMath.pow(10, exp);
+            final String message = "scale = " + scale;
+            final RealMatrix a = full.scalarMultiply(scale);
+            final EigenDecomposition ed = new EigenDecomposition(a);
+            Assert.assertTrue(message, ed.hasComplexEigenvalues());
+            final double[] real = ed.getRealEigenvalues();
+            final double[] imag = ed.getImagEigenvalues();
+            Arrays.sort(real);
+            Arrays.sort(imag);
+            final double tol = 1e-12 * scale;
+            Assert.assertArrayEquals(message, MathArrays.scale(scale, new double[] {1, 2, 2, 4}), real, tol);
+            Assert.assertArrayEquals(message, MathArrays.scale(scale, new double[] {-3, 0, 0, 3}), imag, tol);
+            final RealMatrix v = ed.getV();
+            Assert.assertEquals(message, 0, a.multiply(v).subtract(v.multiply(ed.getD())).getNorm(),
+                                tol * v.getNorm());
+        }
+    }
+
+    /**
+     * Verifies that the decomposition of a triangular matrix with small values converges.
+     */
+    @Test
+    public void testTinyValuesConvergence() {
+        final RealMatrix a = MatrixUtils.createRealMatrix(new double[][] {
+                {0, 0, 0, 0, 0, 0, 0},
+                {1.6e-5, -1.5e-5, 0, 0, 0, 0, 0},
+                {0, 0, 0, 0, 0, 0, 0},
+                {0, 1.5e-5, 0, 0, 0, 0, 0},
+                {5e-6, 0, 0, 0, 0, 0, 0},
+                {4.5e-5, 0, 0, 0, 0, 0, 0},
+                {7e-6, 0, 0, 0, 0, 0, 0}
+        });
+
+        final EigenDecomposition ed = new EigenDecomposition(a);
+        final double[] real = ed.getRealEigenvalues();
+        Arrays.sort(real);
+        // The error of a repeated eigenvalue is about the square root of the machine epsilon.
+        Assert.assertArrayEquals(new double[] {-1.5e-5, 0, 0, 0, 0, 0, 0}, real, 1e-7 * a.getNorm());
+        final RealMatrix v = ed.getV();
+        Assert.assertEquals(0, a.multiply(v).subtract(v.multiply(ed.getD())).getNorm(),
+                            1e-14 * a.getNorm() * v.getNorm());
+    }
+
+    /**
      * Verifies that the given EigenDecomposition has eigenvalues equivalent to
      * the targetValues, ignoring the order of the values and allowing
      * values to differ by tolerance.

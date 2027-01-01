@@ -367,7 +367,7 @@ class SchurTransformer {
                 q = matrixT[k + 1][k - 1];
                 r = notlast ? matrixT[k + 2][k - 1] : 0.0;
                 shift.x = JdkMath.abs(p) + JdkMath.abs(q) + JdkMath.abs(r);
-                if (Precision.equals(shift.x, 0.0, epsilon)) {
+                if (shift.x == 0.0) {
                     continue;
                 }
                 p /= shift.x;
