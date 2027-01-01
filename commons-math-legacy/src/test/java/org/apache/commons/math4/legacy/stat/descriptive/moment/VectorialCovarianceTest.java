@@ -19,6 +19,7 @@ package org.apache.commons.math4.legacy.stat.descriptive.moment;
 
 import org.apache.commons.math4.legacy.exception.DimensionMismatchException;
 import org.apache.commons.math4.legacy.linear.RealMatrix;
+import org.apache.commons.math4.legacy.stat.descriptive.MultivariateSummaryStatistics;
 import org.junit.Test;
 import org.junit.Assert;
 
@@ -79,5 +80,36 @@ public class VectorialCovarianceTest {
                 Assert.assertEquals(refC[i][j], c.getEntry(i, j), 1.0e-12);
             }
         }
+    }
+
+    /**
+     * The covariance does not change when a constant is added to a component.
+     */
+    @Test
+    public void testLargeMean() {
+        final double[][] data = {{1, 2}, {2, 1}, {4, 5}, {7, 3}};
+        for (final double offset : new double[] {0, 1e4, 1e8, 1e9}) {
+            final VectorialCovariance unbiased = new VectorialCovariance(2, true);
+            final VectorialCovariance biased = new VectorialCovariance(2, false);
+            final MultivariateSummaryStatistics stats = new MultivariateSummaryStatistics(2, true);
+            for (final double[] x : data) {
+                final double[] v = {x[0] + offset, x[1] - offset};
+                unbiased.increment(v);
+                biased.increment(v);
+                stats.addValue(v);
+            }
+            assertCovariance(7.0, 13.0 / 6, 35.0 / 12, unbiased.getResult());
+            assertCovariance(21.0 / 4, 13.0 / 8, 35.0 / 16, biased.getResult());
+            assertCovariance(7.0, 13.0 / 6, 35.0 / 12, stats.getCovariance());
+            Assert.assertArrayEquals(new double[] {Math.sqrt(7), Math.sqrt(35.0 / 12)},
+                stats.getStandardDeviation(), 1e-6);
+        }
+    }
+
+    private static void assertCovariance(double xx, double xy, double yy, RealMatrix c) {
+        Assert.assertEquals(xx, c.getEntry(0, 0), 1e-6);
+        Assert.assertEquals(xy, c.getEntry(0, 1), 1e-6);
+        Assert.assertEquals(xy, c.getEntry(1, 0), 1e-6);
+        Assert.assertEquals(yy, c.getEntry(1, 1), 1e-6);
     }
 }
