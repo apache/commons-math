@@ -114,7 +114,7 @@ public class MiniBatchKMeansClusterer<T extends Clusterable>
         final int batchCount = pointSize / batchSize + (pointSize % batchSize > 0 ? 1 : 0);
         final int max = getMaxIterations() < 0 ?
             Integer.MAX_VALUE :
-            getMaxIterations() * batchCount;
+            (int) Math.min(Integer.MAX_VALUE, (long) getMaxIterations() * batchCount);
 
         final List<T> pointList = new ArrayList<>(points);
         List<CentroidCluster<T>> clusters = initialCenters(pointList);
