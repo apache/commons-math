@@ -97,6 +97,17 @@ Caveat:
  creating more focused components).
 ">
       <action dev="aherbert" type="fix" due-to="Poorav Rastogi">
+        "CMAESOptimizer": Fix to use the sigma per coordinate for
+        all generations, previously it was used for the first generation
+        only. This reduces the number of iterations to solve problems
+        with difference scales.
+      </action>
+      <action dev="aherbert" type="fix" due-to="Poorav Rastogi">
+        "VectorialCovariance": Compute the means and covariance using
+        devaitions from the current mean. Fixes the result when the
+        mean is large compared to the spread of the data.
+      </action>
+      <action dev="aherbert" type="fix" due-to="Poorav Rastogi">
         "LoessInterpolator": Compute x relative to the point being fitted.
         This avoids incorrect results when a large offset is added to
         all abscissae.
