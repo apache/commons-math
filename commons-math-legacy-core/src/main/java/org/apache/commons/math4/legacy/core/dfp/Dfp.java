@@ -1135,11 +1135,18 @@ public class Dfp implements RealFieldElement<Dfp> {
             return newInstance(this);
         }
 
-        /* If the exponent is less than zero then we can certainly
-         * return zero */
+        /* If the exponent is less than zero then the magnitude is below one.
+         * The result is zero unless rounding away from zero */
         if (exp < 0) {
             field.setIEEEFlagsBits(DfpField.FLAG_INEXACT);
-            Dfp result = newInstance(getZero());
+            Dfp result;
+            if (rmode == DfpField.RoundingMode.ROUND_FLOOR && sign == -1) {
+                result = newInstance(-1);
+            } else if (rmode == DfpField.RoundingMode.ROUND_CEIL && sign == 1) {
+                result = newInstance(getOne());
+            } else {
+                result = newInstance(getZero());
+            }
             result = dotrap(DfpField.FLAG_INEXACT, TRUNC_TRAP, this, result);
             return result;
         }
