@@ -86,6 +86,8 @@ public final class AccurateMath {
     private static final String OVERFLOW_MSG = "Overflow";
     /** StrictMath.log(Double.MAX_VALUE): {@value}. */
     private static final double LOG_MAX_VALUE = StrictMath.log(Double.MAX_VALUE);
+    /** Below this magnitude, use log1p for acosh and the logarithmic form of asinh. */
+    private static final double LOG1P_THRESHOLD = 2;
     /** Threshold used in the inverse hyperbolic sine/cosine where
      * {@code |a| = sqrt(a * a +/- 1}. 1 cannot be added to or subtracted from the square. */
     private static final double SQUARE_PM_1 = 0x1p27;
@@ -707,6 +709,11 @@ public final class AccurateMath {
             // a + sqrt(a * a - 1) < 0 : result is a complex number
             return Double.NaN;
         }
+        if (a < LOG1P_THRESHOLD) {
+            // Use a^2 - 1 = 2t + t^2 to avoid cancellation near 1.
+            final double t = a - 1;
+            return log1p(t + Math.sqrt(2 * t + t * t));
+        }
         // Detect a = sqrt(a * a - 1) when 1 cannot be subtracted
         if (a < SQUARE_PM_1) {
             return AccurateMath.log(a + Math.sqrt(a * a - 1));
@@ -730,10 +737,14 @@ public final class AccurateMath {
 
         double absAsinh;
         if (a > 0.167) {
-            // Detect a = sqrt(a * a + 1) when 1 cannot be added
-            if (a < SQUARE_PM_1) {
+            if (a < LOG1P_THRESHOLD) {
+                // Rationalize sqrt(1 + a^2) - 1 to retain the small correction.
+                final double a2 = a * a;
+                absAsinh = log1p(a + a2 / (1 + Math.sqrt(1 + a2)));
+            } else if (a < SQUARE_PM_1) {
                 absAsinh = AccurateMath.log(a + Math.sqrt(a * a + 1));
             } else if (a < TWO_POW_1023) {
+                // Here a = sqrt(a * a + 1) since 1 cannot be added.
                 absAsinh = AccurateMath.log(2 * a);
             } else {
                 absAsinh = AccurateMath.log(a) + LN_2;
@@ -767,7 +778,7 @@ public final class AccurateMath {
 
         double absAtanh;
         if (a > 0.15) {
-            absAtanh = 0.5 * AccurateMath.log((1 + a) / (1 - a));
+            absAtanh = 0.5 * log1p(2 * a / (1 - a));
         } else {
             final double a2 = a * a;
             if (a > 0.087) {
