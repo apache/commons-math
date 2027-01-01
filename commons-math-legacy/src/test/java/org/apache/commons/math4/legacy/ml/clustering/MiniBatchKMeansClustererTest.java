@@ -111,6 +111,21 @@ public class MiniBatchKMeansClustererTest {
     }
 
     /**
+     * The maximum number of batches must not overflow.
+     */
+    @Test
+    public void testLargeMaxIterations() {
+        // 400 points in batches of 40: 10 batches for each pass over the data.
+        final List<DoublePoint> data = generateFourClusters();
+
+        // The training converges long before this limit.
+        final int expected = countDistanceEvaluations(data, 10000);
+
+        Assert.assertEquals(expected, countDistanceEvaluations(data, Integer.MAX_VALUE));
+        Assert.assertEquals(expected, countDistanceEvaluations(data, Integer.MAX_VALUE / 7));
+    }
+
+    /**
      * Clusters the given data and reports how many distance evaluations were
      * needed. Every mini batch costs the same number of them, so the total
      * tracks the number of batches that were run.
