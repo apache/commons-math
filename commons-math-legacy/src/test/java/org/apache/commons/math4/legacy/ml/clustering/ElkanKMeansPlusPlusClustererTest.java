@@ -26,8 +26,10 @@ import org.junit.Test;
 
 import org.apache.commons.rng.simple.RandomSource;
 import org.apache.commons.rng.sampling.shape.BoxSampler;
+import org.apache.commons.math4.legacy.exception.ConvergenceException;
 import org.apache.commons.math4.legacy.exception.NotStrictlyPositiveException;
 import org.apache.commons.math4.legacy.exception.NumberIsTooSmallException;
+import org.apache.commons.math4.legacy.ml.distance.EuclideanDistance;
 import org.apache.commons.math4.legacy.stat.descriptive.moment.VectorialMean;
 import org.apache.commons.math4.legacy.core.MathArrays;
 
@@ -123,6 +125,70 @@ public class ElkanKMeansPlusPlusClustererTest {
             new ElkanKMeansPlusPlusClusterer<>(2);
 
         clusterer.cluster(points);
+    }
+
+    @Test
+    public void testFewerDistinctPointsThanClusters() {
+        final List<DoublePoint> points = new ArrayList<>();
+        for (int i = 0; i < 20; i++) {
+            points.add(new DoublePoint(new double[] {i % 3, 0}));
+        }
+        Assert.assertEquals(3, new ElkanKMeansPlusPlusClusterer<DoublePoint>(3).cluster(points).size());
+        for (int i = 0; i < 20; i++) {
+            final ElkanKMeansPlusPlusClusterer<DoublePoint> clusterer = new ElkanKMeansPlusPlusClusterer<>(4);
+            Assert.assertThrows(IllegalArgumentException.class, () -> clusterer.cluster(points));
+        }
+    }
+
+    /**
+     * The seeding must work when one point is very far from the others.
+     */
+    @Test
+    public void testOutlier() {
+        final List<DoublePoint> points = generatePoints(50, 2);
+        final DoublePoint outlier = new DoublePoint(new double[] {1e12, 1e12});
+        points.add(outlier);
+        for (int i = 0; i < 20; i++) {
+            final List<CentroidCluster<DoublePoint>> clusters =
+                new ElkanKMeansPlusPlusClusterer<DoublePoint>(4).cluster(points);
+            Assert.assertEquals(4, clusters.size());
+            int size = 0;
+            for (final CentroidCluster<DoublePoint> c : clusters) {
+                size += c.getPoints().size();
+                if (c.getPoints().contains(outlier)) {
+                    Assert.assertEquals(1, c.getPoints().size());
+                }
+            }
+            Assert.assertEquals(points.size(), size);
+        }
+    }
+
+    /**
+     * With these points and seed a cluster loses all its points.
+     */
+    @Test
+    public void testEmptyCluster() {
+        final List<DoublePoint> points = Arrays.asList(new DoublePoint(new double[] {80, 18}),
+                                                       new DoublePoint(new double[] {19, 29}),
+                                                       new DoublePoint(new double[] {1, 7}),
+                                                       new DoublePoint(new double[] {17, 10}),
+                                                       new DoublePoint(new double[] {70, 13}));
+        for (final KMeansPlusPlusClusterer.EmptyClusterStrategy strategy :
+                 KMeansPlusPlusClusterer.EmptyClusterStrategy.values()) {
+            final ElkanKMeansPlusPlusClusterer<DoublePoint> clusterer =
+                new ElkanKMeansPlusPlusClusterer<>(3, 100, new EuclideanDistance(),
+                                                   RandomSource.MT.create(1), strategy);
+            if (strategy == KMeansPlusPlusClusterer.EmptyClusterStrategy.ERROR) {
+                Assert.assertThrows(ConvergenceException.class, () -> clusterer.cluster(points));
+            } else {
+                int size = 0;
+                for (final CentroidCluster<DoublePoint> c : clusterer.cluster(points)) {
+                    Assert.assertFalse(c.getPoints().isEmpty());
+                    size += c.getPoints().size();
+                }
+                Assert.assertEquals(points.size(), size);
+            }
+        }
     }
 
     /**
