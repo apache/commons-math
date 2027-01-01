@@ -97,6 +97,11 @@ Caveat:
  creating more focused components).
 ">
       <action dev="aherbert" type="fix" due-to="Poorav Rastogi">
+        "MiniBatchKMeansClusterer": Fix overflow of the number of batches
+        which max iterations is large which can result in training
+        being skipped after the initial cluster centres are created.
+      </action>
+      <action dev="aherbert" type="fix" due-to="Poorav Rastogi">
         "DBSCANClusterer": Fix clusters of points with identical
         coordinates from dropping all but the first identical point.
       </action>
