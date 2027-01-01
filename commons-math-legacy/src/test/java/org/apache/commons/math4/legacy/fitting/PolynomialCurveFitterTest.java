@@ -77,6 +77,37 @@ public class PolynomialCurveFitterTest {
     }
 
     @Test
+    public void testScaledValues() {
+        final double[] coeff = {1, -2, 3};
+        final PolynomialFunction f = new PolynomialFunction(coeff);
+
+        for (int exp = -100; exp <= 100; exp += 10) {
+            final double scale = JdkMath.pow(10, exp);
+            final WeightedObservedPoints obs = new WeightedObservedPoints();
+            for (int x = -5; x <= 5; x++) {
+                obs.add(x, scale * f.value(x));
+            }
+
+            final double[] best = PolynomialCurveFitter.create(2).fit(obs.toList());
+            for (int i = 0; i < coeff.length; i++) {
+                Assert.assertEquals("scale = " + scale, coeff[i], best[i] / scale, 1e-12);
+            }
+        }
+    }
+
+    @Test
+    public void testZeroWeight() {
+        final WeightedObservedPoints obs = new WeightedObservedPoints();
+        obs.add(1, 2);
+        obs.add(2, 4);
+        obs.add(0, 3, Double.MAX_VALUE);
+        obs.add(4, 8);
+
+        final double[] best = PolynomialCurveFitter.create(1).fit(obs.toList());
+        TestUtils.assertEquals("best", new double[] {0, 2}, best, 1e-12);
+    }
+
+    @Test
     public void testSmallError() {
         final Random randomizer = new Random(53882150042L);
         double maxError = 0;

@@ -16,6 +16,9 @@
  */
 package org.apache.commons.math4.legacy.fitting;
 
+import java.util.Collection;
+
+import org.apache.commons.math4.core.jdkmath.JdkMath;
 import org.apache.commons.math4.legacy.analysis.polynomials.PolynomialFunction;
 
 /**
@@ -37,19 +40,19 @@ public final class PolynomialCurveFitter extends SimpleCurveFitter {
     /**
      * Constructor used by the factory methods.
      *
-     * @param initialGuess Initial guess.
+     * @param guesser Method for providing an initial guess.
      * @param maxIter Maximum number of iterations of the optimization algorithm.
      */
-    private PolynomialCurveFitter(double[] initialGuess,
+    private PolynomialCurveFitter(ParameterGuesser guesser,
                                   int maxIter) {
-        super(FUNCTION, initialGuess, null, maxIter);
+        super(FUNCTION, null, guesser, maxIter);
     }
 
     /**
      * Creates a default curve fitter.
-     * Zero will be used as initial guess for the coefficients, and the maximum
-     * number of iterations of the optimization algorithm is set to
-     * {@link Integer#MAX_VALUE}.
+     * The initial guess is a constant polynomial with the largest absolute value
+     * of the observations, and the maximum number of iterations of the
+     * optimization algorithm is set to {@link Integer#MAX_VALUE}.
      *
      * @param degree Degree of the polynomial to be fitted.
      * @return a curve fitter.
@@ -58,6 +61,37 @@ public final class PolynomialCurveFitter extends SimpleCurveFitter {
      * @see #withMaxIterations(int)
      */
     public static PolynomialCurveFitter create(int degree) {
-        return new PolynomialCurveFitter(new double[degree + 1], Integer.MAX_VALUE);
+        return new PolynomialCurveFitter(new ConstantGuesser(degree), Integer.MAX_VALUE);
+    }
+
+    /**
+     * Guesses a constant polynomial of the same magnitude as the observations.
+     * The first step of the optimizer is limited to a multiple of the norm of
+     * the initial guess. With a guess of zero the limit would not depend on the
+     * observations, and the optimizer could stop long before the solution.
+     */
+    private static final class ConstantGuesser extends ParameterGuesser {
+        /** Degree of the polynomial. */
+        private final int degree;
+
+        /**
+         * @param degree Degree of the polynomial to be fitted.
+         */
+        ConstantGuesser(int degree) {
+            this.degree = degree;
+        }
+
+        /** {@inheritDoc} */
+        @Override
+        public double[] guess(Collection<WeightedObservedPoint> observations) {
+            final double[] coefficients = new double[degree + 1];
+            for (final WeightedObservedPoint p : observations) {
+                // Observations without weight have no effect on the fit.
+                if (p.getWeight() != 0) {
+                    coefficients[0] = JdkMath.max(coefficients[0], JdkMath.abs(p.getY()));
+                }
+            }
+            return coefficients;
+        }
     }
 }
