@@ -96,6 +96,15 @@ Caveat:
  to support the whole codebase (it was one of the main reasons for
  creating more focused components).
 ">
+      <action dev="aherbert" type="fix" due-to="halinhtvn3a">
+        "ExceptionContext": Fix serialization of a message argument
+        or context entry whose value is null.
+      </action>
+      <action dev="aherbert" type="fix" due-to="Poorav Rastogi">
+        "PolynomialCurveFitter": Fix the initial guess for observations
+        with large values to prevent the optimizer stopping early
+        using an initial step too small to improve the cost.
+      </action>
       <action dev="aherbert" type="fix" due-to="Poorav Rastogi">
         "MiniBatchKMeansClusterer": Fix overflow of the number of batches
         which max iterations is large which can result in training
