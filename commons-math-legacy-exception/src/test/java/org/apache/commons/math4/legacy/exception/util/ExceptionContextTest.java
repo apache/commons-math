@@ -119,6 +119,28 @@ public class ExceptionContextTest {
         Assert.assertTrue(nsObjStr.matches(".*could not be serialized.*"));
     }
 
+    @Test
+    public void testSerializeNull()
+        throws IOException,
+               ClassNotFoundException {
+        final ExceptionContext cOut = new ExceptionContext(new Exception("Apache Commons Math"));
+        cOut.addMessage(LocalizedFormats.SIMPLE_MESSAGE, (Object) null);
+        String key = "Key 1";
+        cOut.setValue(key, null);
+
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        ObjectOutputStream oos = new ObjectOutputStream(bos);
+        oos.writeObject(cOut);
+
+        ByteArrayInputStream bis = new ByteArrayInputStream(bos.toByteArray());
+        ObjectInputStream ois = new ObjectInputStream(bis);
+        ExceptionContext cIn = (ExceptionContext) ois.readObject();
+
+        Assert.assertEquals(cOut.getMessage(), cIn.getMessage());
+        Assert.assertTrue(cIn.getKeys().contains(key));
+        Assert.assertNull(cIn.getValue(key));
+    }
+
     /**
      * Class used by {@link #testSerializeUnserializable()}.
      */
