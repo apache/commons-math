@@ -146,6 +146,14 @@ public class UnivariateSolverUtilsTest {
         Assert.assertTrue(sin.value(result[1]) > 0);
     }
 
+    @Test(expected=NoBracketingException.class)
+    public void testBracketSmallFunctionValues() {
+        // Strictly positive, so there is no root to bracket, but any two values
+        // multiply down to zero.
+        final UnivariateFunction f = x -> 1e-200 * (x * x + 1);
+        UnivariateSolverUtils.bracket(f, 0.5, -10, 10, 100);
+    }
+
     @Test(expected=NullArgumentException.class)
     public void testNullFunction() {
         UnivariateSolverUtils.bracket(null, 1.5, 0, 2.0);

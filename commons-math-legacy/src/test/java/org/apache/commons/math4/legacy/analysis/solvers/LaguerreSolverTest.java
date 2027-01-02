@@ -170,6 +170,15 @@ public final class LaguerreSolverTest {
         }
     }
 
+    @Test
+    public void testSmallFunctionValues() {
+        // 1e-200 * (x - 1); the product of the two endpoint values underflows
+        // to zero, so the sign change between 0 and 2 goes unnoticed.
+        final PolynomialFunction f = new PolynomialFunction(new double[] {-1e-200, 1e-200});
+        final LaguerreSolver solver = new LaguerreSolver(1e-14, 1e-9, 1e-250);
+        Assert.assertEquals(1.0, solver.solve(100, f, 0, 10, 2), 1e-9);
+    }
+
     @Test(expected=NotFiniteNumberException.class)
     public void testSolveAllComplexBadCoefficient1() {
         final double[] coefficients = { Double.POSITIVE_INFINITY, 1, 4 };

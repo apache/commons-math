@@ -331,17 +331,17 @@ public final class UnivariateSolverUtils {
             if (numIterations == 0) {
                 // at first iteration, we don't have a previous interval
                 // we simply compare both sides of the initial interval
-                if (fa * fb <= 0) {
+                if (JdkMath.signum(fa) * JdkMath.signum(fb) <= 0) {
                     // the first interval already brackets a root
                     return new double[] { a, b };
                 }
             } else {
                 // we have a previous interval with constant sign and expand it,
                 // we expect sign changes to occur at boundaries
-                if (fa * previousFa <= 0) {
+                if (JdkMath.signum(fa) * JdkMath.signum(previousFa) <= 0) {
                     // sign change detected at near lower bound
                     return new double[] { a, previousA };
-                } else if (fb * previousFb <= 0) {
+                } else if (JdkMath.signum(fb) * JdkMath.signum(previousFb) <= 0) {
                     // sign change detected at near upper bound
                     return new double[] { previousB, b };
                 }
