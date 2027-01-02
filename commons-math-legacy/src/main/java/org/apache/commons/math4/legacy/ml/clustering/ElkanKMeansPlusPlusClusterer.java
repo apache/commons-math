@@ -183,16 +183,26 @@ public class ElkanKMeansPlusPlusClusterer<T extends Clusterable>
 
             // Step IV.
             Arrays.fill(means, null);
+            int nonEmpty = 0;
             for (int i = 0; i < n; i++) {
                 if (means[partitions[i]] == null) {
                     means[partitions[i]] = new VectorialMean(dim);
+                    nonEmpty++;
                 }
                 means[partitions[i]].increment(pointsList.get(i).getPoint());
             }
 
+            // Centers for the empty clusters are chosen with the "EmptyClusterStrategy".
+            final List<CentroidCluster<T>> adjusted = nonEmpty < k ?
+                adjustClustersCenters(buildResults(pointsList, partitions, centers)) :
+                null;
+
             for (int i = 0; i < k; i++) {
-                deltas[i] = distance(centers[i], means[i].getResult());
-                centers[i] = means[i].getResult();
+                final double[] center = means[i] == null ?
+                    adjusted.get(i).getCenter().getPoint() :
+                    means[i].getResult();
+                deltas[i] = distance(centers[i], center);
+                centers[i] = center;
             }
 
             updateBounds(partitions, u, l, deltas);
@@ -226,31 +236,35 @@ public class ElkanKMeansPlusPlusClusterer<T extends Clusterable>
         int idx = 0;
         result[idx] = points.get(pointIndex).getPoint();
 
-        double sumSqDist = 0;
-
         for (int i = 0; i < n; i++) {
             final double d = distance(result[idx], points.get(i).getPoint());
             minDistances[i] = d * d;
-            sumSqDist += minDistances[i];
-        }
-
-        if (sumSqDist == 0d) { // MATH-1683.
-            throw new IllegalArgumentException("All points are identical");
         }
 
         while (++idx < k) {
+            // Sum again for each center: updating the sum is not accurate
+            // when the distances have very different magnitudes.
+            double sumSqDist = 0;
+            for (int i = 0; i < n; i++) {
+                sumSqDist += minDistances[i];
+            }
+
+            if (sumSqDist == 0d) { // MATH-1683.
+                throw new IllegalArgumentException("Number of distinct points (" + idx +
+                                                   ") is smaller than the number of clusters (" + k + ")");
+            }
+
             final double p = sumSqDist * random.nextDouble();
             int next = 0;
-            for (double cdf = 0; cdf < p; next++) {
+            // Skip points that are already a center (zero distance).
+            for (double cdf = 0; cdf < p || cdf == 0; next++) {
                 cdf += minDistances[next];
             }
 
             result[idx] = points.get(next - 1).getPoint();
             for (int i = 0; i < n; i++) {
                 final double d = distance(result[idx], points.get(i).getPoint());
-                sumSqDist -= minDistances[i];
                 minDistances[i] = Math.min(minDistances[i], d * d);
-                sumSqDist += minDistances[i];
             }
         }
 
