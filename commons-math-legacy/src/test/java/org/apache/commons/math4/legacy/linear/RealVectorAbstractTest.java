@@ -729,6 +729,28 @@ public abstract class RealVectorAbstractTest {
     }
 
     @Test
+    public void testGetLInfDistanceNegativeEntries() {
+        final double x = getPreferredEntryValue();
+        final double[] data1 = new double[] { x, 1d, x };
+        final double[] data2 = new double[] { -4d, 1d, x };
+        final RealVector v1 = create(data1);
+        final RealVector v2 = create(data2);
+        Assert.assertEquals("", 4d, v1.getLInfDistance(v2), 0d);
+        Assert.assertEquals("", 4d, v2.getLInfDistance(v1), 0d);
+    }
+
+    @Test
+    public void testGetLInfDistanceNaNEntry() {
+        final double x = getPreferredEntryValue();
+        final double[] data1 = new double[] { x, 1d, x };
+        final double[] data2 = new double[] { Double.NaN, 1d, x };
+        final RealVector v1 = create(data1);
+        final RealVector v2 = create(data2);
+        Assert.assertTrue(Double.isNaN(v1.getLInfDistance(v2)));
+        Assert.assertTrue(Double.isNaN(v2.getLInfDistance(v1)));
+    }
+
+    @Test
     public void testGetLInfNorm() {
         final double x = getPreferredEntryValue();
         final double[] data = new double[] { x, x, 1d, x, 2d, x, x, 3d, x };
