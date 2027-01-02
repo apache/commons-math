@@ -104,6 +104,8 @@ public class EigenDecomposition {
     private RealMatrix cachedVt;
     /** Whether the matrix is symmetric. */
     private final boolean isSymmetric;
+    /** Absolute tolerance below which an eigenvalue is considered to be real. */
+    private final double tolerance;
 
     /**
      * Calculates the eigen decomposition of the given real matrix.
@@ -120,6 +122,7 @@ public class EigenDecomposition {
         throws MathArithmeticException {
         final double symTol = 10 * matrix.getRowDimension() * matrix.getColumnDimension() * Precision.EPSILON;
         isSymmetric = MatrixUtils.isSymmetric(matrix, symTol);
+        tolerance = EPSILON * JdkMath.min(1, matrix.getNorm());
         if (isSymmetric) {
             transformToTridiagonal(matrix);
             findEigenVectors(transformer.getQ().getData());
@@ -140,6 +143,7 @@ public class EigenDecomposition {
      */
     public EigenDecomposition(final double[] main, final double[] secondary) {
         isSymmetric = true;
+        tolerance = EPSILON;
         this.main      = main.clone();
         this.secondary = secondary.clone();
         transformer    = null;
@@ -192,9 +196,9 @@ public class EigenDecomposition {
             cachedD = MatrixUtils.createRealMatrixWithDiagonal(realEigenvalues);
 
             for (int i = 0; i < imagEigenvalues.length; i++) {
-                if (Precision.compareTo(imagEigenvalues[i], 0.0, EPSILON) > 0) {
+                if (imagEigenvalues[i] > 0) {
                     cachedD.setEntry(i, i+1, imagEigenvalues[i]);
-                } else if (Precision.compareTo(imagEigenvalues[i], 0.0, EPSILON) < 0) {
+                } else if (imagEigenvalues[i] < 0) {
                     cachedD.setEntry(i, i-1, imagEigenvalues[i]);
                 }
             }
@@ -237,7 +241,7 @@ public class EigenDecomposition {
      */
     public boolean hasComplexEigenvalues() {
         for (int i = 0; i < imagEigenvalues.length; i++) {
-            if (!Precision.equals(imagEigenvalues[i], 0.0, EPSILON)) {
+            if (!Precision.equals(imagEigenvalues[i], 0.0, tolerance)) {
                 return true;
             }
         }
@@ -726,7 +730,7 @@ public class EigenDecomposition {
 
         for (int i = 0; i < realEigenvalues.length; i++) {
             if (i == (realEigenvalues.length - 1) ||
-                Precision.equals(matT[i + 1][i], 0.0, EPSILON)) {
+                Precision.equals(matT[i + 1][i], 0.0, tolerance)) {
                 realEigenvalues[i] = matT[i][i];
             } else {
                 final double x = matT[i + 1][i + 1];
@@ -778,7 +782,7 @@ public class EigenDecomposition {
         }
 
         // we can not handle a matrix with zero norm
-        if (Precision.equals(norm, 0.0, EPSILON)) {
+        if (norm == 0.0) {
            throw new MathArithmeticException(LocalizedFormats.ZERO_NORM);
         }
 
@@ -802,7 +806,7 @@ public class EigenDecomposition {
                     for (int j = l; j <= idx; j++) {
                         r += matrixT[i][j] * matrixT[j][idx];
                     }
-                    if (Precision.compareTo(imagEigenvalues[i], 0.0, EPSILON) < 0) {
+                    if (imagEigenvalues[i] < 0) {
                         z = w;
                         s = r;
                     } else {
@@ -864,7 +868,7 @@ public class EigenDecomposition {
                     }
                     double w = matrixT[i][i] - p;
 
-                    if (Precision.compareTo(imagEigenvalues[i], 0.0, EPSILON) < 0) {
+                    if (imagEigenvalues[i] < 0) {
                         z = w;
                         r = ra;
                         s = sa;
